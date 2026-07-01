@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BusinessLogicLayer/BusinessLogicLayer.csproj" />
+  <Project Path="CoreLayer/CoreLayer.csproj" Id="95b73261-a932-446e-a09f-394c083b75cd" />
+  <Project Path="DataAccessLayer/DataAccessLayer.csproj" />
+  <Project Path="ProductsService.API/ProductsService.API.csproj" />
+</Solution>
