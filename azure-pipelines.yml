@@ -72,4 +72,4 @@ stages:
       inputs:
         command: test
         projects: '**/*UnitTests.csproj'
-        arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage"'e
+        arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage"'
