@@ -58,7 +58,7 @@ stages:
       displayName: Restore NuGet Packages
       inputs:
         command: 'restore'
-        restoreSolution: '**/*.sln'
+        restoreSolution: '**/*.slnx'
         
     - task: MSBuild@1
       displayName: Build solution
