@@ -41,40 +41,35 @@ stages:
           $(tag)
         buildContext: $(Build.SourcesDirectory)
 - stage: Test
-  displayName: Test and publish results stage
   jobs:
-  - job: RunTest
-    displayName: Run Unit tests
+  - job: RunTests
     pool:
-      vmImage: $(windowsImageName)
+      vmImage: windows-latest
+
     steps:
     - checkout: self
-      displayName: Checkout source code
 
-    - task: NuGetToolInstaller@1
-      displayName: Install NuGetTool
+    - task: UseDotNet@2
+      inputs:
+        packageType: sdk
+        version: '10.x'
 
-    - task: NuGetCommand@2
-      displayName: Restore NuGet Packages
+    - task: DotNetCoreCLI@2
+      displayName: Restore
       inputs:
-        command: 'restore'
-        restoreSolution: '**/*.slnx'
-        
-    - task: MSBuild@1
-      displayName: Build solution
+        command: restore
+        projects: '**/*.csproj'
+
+    - task: DotNetCoreCLI@2
+      displayName: Build
       inputs:
-        solution: '**/*.slnx'
-        msbuildArchitecture: 'x64'
-        platform: 'Any CPU'
-        configuration: 'Release'
-        msbuildArguments: '/p:Configuration=Release'
-    
-    - task: VSTest@3
-      displayName: Test solution
+        command: build
+        projects: '**/*.csproj'
+        arguments: '--configuration Release --no-restore'
+
+    - task: DotNetCoreCLI@2
+      displayName: Test
       inputs:
-        testSelector: 'testAssemblies'
-        testAssemblyVer2: |
-          **\ProductsUnitTests.dll
-        searchFolder: '$(System.DefaultWorkingDirectory)'
-        runTestsInIsolation: true
-        codeCoverageEnabled: true
+        command: test
+        projects: '**/*UnitTests.csproj'
+        arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage"'e
