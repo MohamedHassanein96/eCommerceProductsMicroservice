@@ -11,7 +11,7 @@ resources:
 variables:
   # Container registry service connection established during pipeline creation
   dockerRegistryServiceConnection: 'f1e0fda4-2c08-4d2a-9f97-6f88fbb2830c'
-  imageRepository: 'productsmicroservice'
+  imageRepository: 'products-microservice'
   containerRegistry: 'ecommerceregistry.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/ProductsService.API/Dockerfile'
   tag: '$(Build.BuildId)'
