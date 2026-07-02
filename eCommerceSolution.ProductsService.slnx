@@ -3,4 +3,5 @@
   <Project Path="CoreLayer/CoreLayer.csproj" Id="95b73261-a932-446e-a09f-394c083b75cd" />
   <Project Path="DataAccessLayer/DataAccessLayer.csproj" />
   <Project Path="ProductsService.API/ProductsService.API.csproj" />
+  <Project Path="ProductsUnitTests/ProductsUnitTests.csproj" Id="b9891752-b8da-47ea-8101-664da0a54614" />
 </Solution>
