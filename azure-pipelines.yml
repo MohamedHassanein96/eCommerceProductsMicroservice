@@ -63,7 +63,7 @@ stages:
     - task: MSBuild@1
       displayName: Build solution
       inputs:
-        solution: '**/*.sln'
+        solution: '**/*.slnx'
         msbuildArchitecture: 'x64'
         platform: 'Any CPU'
         configuration: 'Release'
