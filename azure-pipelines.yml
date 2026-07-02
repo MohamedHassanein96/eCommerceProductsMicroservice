@@ -16,8 +16,10 @@ variables:
   dockerfilePath: '$(Build.SourcesDirectory)/ProductsService.API/Dockerfile'
   tag: '$(Build.BuildId)'
 
+
   # Agent VM image name
   vmImageName: 'ubuntu-latest'
+  windowsImageName: 'windows-latest'
 
 stages:
 - stage: Build
@@ -38,3 +40,41 @@ stages:
         tags: |
           $(tag)
         buildContext: $(Build.SourcesDirectory)
+- stage: Test
+  displayName: Test and publish results stage
+  jobs:
+  - job: RunTest
+    displayName: Run Unit tests
+    pool:
+      vmImage: $(windowsImageName)
+    steps:
+    - checkout: self
+      displayName: Checkout source code
+
+    - task: NuGetToolInstaller@1
+      displayName: Install NuGetTool
+
+    - task: NuGetCommand@2
+      displayName: Restore NuGet Packages
+      inputs:
+        command: 'restore'
+        restoreSolution: '**/*.sln'
+        
+    - task: MSBuild@1
+      displayName: Build solution
+      inputs:
+        solution: '**/*.sln'
+        msbuildArchitecture: 'x64'
+        platform: 'Any CPU'
+        configuration: 'Release'
+        msbuildArguments: '/p:Configuration=Release'
+    
+    - task: VSTest@3
+      displayName: Test solution
+      inputs:
+        testSelector: 'testAssemblies'
+        testAssemblyVer2: |
+          **\ProductsUnitTests.dll
+        searchFolder: '$(System.DefaultWorkingDirectory)'
+        runTestsInIsolation: true
+        codeCoverageEnabled: true
