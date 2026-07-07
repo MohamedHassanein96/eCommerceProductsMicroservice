@@ -15,7 +15,10 @@ variables:
   containerRegistry: 'ecommerceregistry.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/ProductsService.API/Dockerfile'
   tag: '$(Build.BuildId)'
-
+  aksClusterName: 'ecommerce-aks-cluster'
+  aksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783429807592'
+  deploymentFile: '$(Build.SourcesDirectory)/k8s/deployment.yaml'
+  kubernetesNamespace: 'dev'
 
   # Agent VM image name
   vmImageName: 'ubuntu-latest'
@@ -24,11 +27,14 @@ variables:
 stages:
 - stage: Build
   displayName: Build and push stage
+
   jobs:
   - job: Build
     displayName: Build
+
     pool:
       vmImage: $(vmImageName)
+
     steps:
     - task: Docker@2
       displayName: Build and push an image to container registry
@@ -40,9 +46,12 @@ stages:
         tags: |
           $(tag)
         buildContext: $(Build.SourcesDirectory)
+
 - stage: Test
+
   jobs:
   - job: RunTests
+
     pool:
       vmImage: windows-latest
 
@@ -73,3 +82,38 @@ stages:
         command: test
         projects: '**/*UnitTests.csproj'
         arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage"'
+
+- stage: DeployToDev
+  displayName: Deploy to Dev
+  dependsOn: Test
+  condition: and(succeeded('Build'), eq(variables['Build.SourceBranch'], 'refs/heads/dev'))
+
+  jobs:
+  - deployment: DeploymentToDev
+    displayName: Deployment to Dev Environment
+    environment: dev
+
+    strategy:
+      runOnce:
+        deploy:
+          steps:
+          - checkout: self
+            displayName: Checkout source code
+
+          - script: |
+              echo "Listing contents of k8s"
+              ls -l $(Build.SourcesDirectory)/k8s/
+            displayName: 'List Files in k8s Directory'
+
+          - script: |
+              sed -i 's/__TAG__/$(tag)/g' $(deploymentFile)
+            displayName: 'Replace image tag in deployment file'
+
+          - task: Kubernetes@1
+            displayName: Deploy to dev namespace in kubernetes
+            inputs:
+              kubernetesServiceEndpoint: $(aksServiceConnectionName)
+              kubernetesCluster: $(aksClusterName)
+              namespace: $(kubernetesNamespace)
+              command: apply
+              arguments: '-f $(Build.SourcesDirectory)/k8s/.'
