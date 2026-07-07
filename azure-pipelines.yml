@@ -21,61 +21,70 @@ variables:
   containerRegistry: 'ecommerceregistry.azurecr.io'
   dockerfilePath: '$(Build.SourcesDirectory)/ProductsService.API/Dockerfile'
   tag: '$(Build.BuildId)'
+
   aksClusterName: 'ecommerce-aks-cluster'
+
   devAksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783429807592'
-  prodAksServiceConnectionName: 'prod-ecommerce-aks-cluster-prod-1783438090491'
   qaAksServiceConnectionName: 'qa-ecommerce-aks-cluster-qa-1783430397447'
   uatAksServiceConnectionName: 'uat-ecommerce-aks-cluster-uat-1783430491345'
   stagingAksServiceConnectionName: 'staging-ecommerce-aks-cluster-staging-1783438021579'
-  
+  prodAksServiceConnectionName: 'prod-ecommerce-aks-cluster-prod-1783438090491'
+
   devKubernetesNamespace: 'dev'
   qaKubernetesNamespace: 'qa'
   uatKubernetesNamespace: 'uat'
   stagingKubernetesNamespace: 'staging'
   prodKubernetesNamespace: 'prod'
-  
-
-
 
   # Agent VM image name
   vmImageName: 'ubuntu-latest'
   windowsImageName: 'windows-latest'
 
 stages:
+
+# =========================
+# Build Stage
+# =========================
 - stage: Build
-  displayName: Build and push stage
+  displayName: Build and Push Image
 
   jobs:
   - job: Build
-    displayName: Build
+    displayName: Build Docker Image
 
     pool:
       vmImage: $(vmImageName)
 
     steps:
     - task: Docker@2
-      displayName: Build and push an image to container registry
+      displayName: Build and Push Image
       inputs:
         command: buildAndPush
         repository: $(imageRepository)
         dockerfile: $(dockerfilePath)
         containerRegistry: $(dockerRegistryServiceConnection)
+        buildContext: $(Build.SourcesDirectory)
         tags: |
           $(tag)
-        buildContext: $(Build.SourcesDirectory)
 
+# =========================
+# Test Stage
+# =========================
 - stage: Test
+  displayName: Run Tests
+  dependsOn: Build
 
   jobs:
   - job: RunTests
 
     pool:
-      vmImage: windows-latest
+      vmImage: $(windowsImageName)
 
     steps:
     - checkout: self
 
     - task: UseDotNet@2
+      displayName: Install .NET SDK
       inputs:
         packageType: sdk
         version: '10.x'
@@ -100,10 +109,13 @@ stages:
         projects: '**/*UnitTests.csproj'
         arguments: '--configuration Release --no-build --collect:"XPlat Code Coverage"'
 
+# =========================
+# Deploy Dev
+# =========================
 - stage: DeployToDev
   displayName: Deploy to Dev
   dependsOn: Test
-  condition: and(succeeded('Build'), eq(variables['Build.SourceBranch'], 'refs/heads/dev'))
+  condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/dev'))
 
   jobs:
   - deployment: DeploymentToDev
@@ -115,22 +127,22 @@ stages:
         deploy:
           steps:
           - checkout: self
-            displayName: Checkout source code
+            displayName: Checkout Source Code
 
           - script: |
-              echo "Listing contents of k8s"
-              ls -l $(Build.SourcesDirectory)/k8s/
-            displayName: 'List Files in k8s Directory'
+              echo "Listing contents of k8s directory..."
+              ls -R $(Build.SourcesDirectory)/k8s
+            displayName: List Kubernetes Files
 
-         - script: |
-            find $(Build.SourcesDirectory)/k8s/dev -type f \( -name "*.yaml" -o -name "*.yml" \) -exec sed -i 's/__TAG__/$(tag)/g' {} +
-            displayName: 'Replace image tag in all deployment files'
+          - script: |
+              find $(Build.SourcesDirectory)/k8s/dev -type f \( -name "*.yaml" -o -name "*.yml" \) -exec sed -i 's/__TAG__/$(tag)/g' {} +
+            displayName: Replace Image Tag in YAML Files
 
           - task: Kubernetes@1
-            displayName: Deploy to dev namespace in kubernetes
+            displayName: Deploy to Dev Namespace
             inputs:
               kubernetesServiceEndpoint: $(devAksServiceConnectionName)
               kubernetesCluster: $(aksClusterName)
-              namespace: $(kubernetesNamespace)
+              namespace: $(devKubernetesNamespace)
               command: apply
               arguments: '-f $(Build.SourcesDirectory)/k8s/dev/.'
