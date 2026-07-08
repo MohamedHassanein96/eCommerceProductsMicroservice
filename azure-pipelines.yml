@@ -171,7 +171,7 @@ stages:
             displayName: List Kubernetes in qa folder
 
           - script: |
-              find $(Build.SourcesDirectory)/k8s/dev -type f \( -name "*.yaml" -o -name "*.yml" \) -exec sed -i 's/__TAG__/$(tag)/g' {} +
+              find $(Build.SourcesDirectory)/k8s/qa -type f \( -name "*.yaml" -o -name "*.yml" \) -exec sed -i 's/__TAG__/$(tag)/g' {} +
             displayName: Replace Image Tag in YAML Files
 
           - task: Kubernetes@1
