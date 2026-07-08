@@ -24,11 +24,11 @@ variables:
 
   aksClusterName: 'ecommerce-aks-cluster'
 
-  devAksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783429807592'
-  qaAksServiceConnectionName: 'qa-ecommerce-aks-cluster-qa-1783430397447'
-  uatAksServiceConnectionName: 'uat-ecommerce-aks-cluster-uat-1783430491345'
-  stagingAksServiceConnectionName: 'staging-ecommerce-aks-cluster-staging-1783438021579'
-  prodAksServiceConnectionName: 'prod-ecommerce-aks-cluster-prod-1783438090491'
+  devAksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783513974391'
+  qaAksServiceConnectionName: 'qa-ecommerce-aks-cluster-qa-1783514080658'
+  uatAksServiceConnectionName: 'uat-ecommerce-aks-cluster-uat-1783513854984'
+  stagingAksServiceConnectionName: 'staging-ecommerce-aks-cluster-staging-1783514132685'
+  prodAksServiceConnectionName: 'prod-ecommerce-aks-cluster-prod-1783514034501'
 
   devKubernetesNamespace: 'dev'
   qaKubernetesNamespace: 'qa'
