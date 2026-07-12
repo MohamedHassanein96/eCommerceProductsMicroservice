@@ -24,7 +24,7 @@ variables:
 
   aksClusterName: 'ecommerce-aks-cluster'
 
- devAksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783858072703'
+  devAksServiceConnectionName: 'dev-ecommerce-aks-cluster-dev-1783858072703'
   qaAksServiceConnectionName: 'qa-ecommerce-aks-cluster-qa-1783858200740'
   uatAksServiceConnectionName: 'uat-ecommerce-aks-cluster-uat-1783858666203'
   stagingAksServiceConnectionName: 'staging-ecommerce-aks-cluster-staging-1783514132685'
