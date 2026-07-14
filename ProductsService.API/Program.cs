@@ -12,6 +12,8 @@ builder.Services.AddDataAccessLayer(builder.Configuration);
 
 builder.Services.AddBusinessLogicLayer();
 
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
 
 builder.Services.AddControllers();  //???
 
@@ -61,6 +63,9 @@ app.UseExceptionHandlingMiddleware();
 app.UseRouting();
 
 app.UseCors();
+
+app.UseSwagger();
+app.UseSwaggerUI();
 
 
 app.UseSwagger();
